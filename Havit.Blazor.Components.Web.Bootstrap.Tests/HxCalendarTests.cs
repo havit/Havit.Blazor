@@ -71,6 +71,44 @@ public class HxCalendarTests : BunitTestBase
 	}
 
 	[Fact]
+	public async Task HxCalendar_Navigate_IsKeptUntilDisplayMonthIsChangedFromOutside()
+	{
+		// Arrange
+		var cut = Render<HxCalendar>(parameters => parameters
+			.Add(p => p.DisplayMonth, new DateTime(2025, 3, 1))
+			.Add(p => p.ValueChanged, (DateTime? _) => { })
+		);
+
+		await cut.InvokeAsync(() => cut.FindAll("button.hx-calendar-navigation-button")[1].Click()); // next month
+
+		// Act + Assert — parent re-render with the same display month keeps the navigation
+		cut.Render(parameters => parameters.Add(p => p.DisplayMonth, new DateTime(2025, 3, 1)));
+		Assert.Equal("3", cut.Find("select[aria-label='Month']").GetAttribute("value")); // April
+
+		// Act + Assert — a new display month from the parent wins
+		cut.Render(parameters => parameters.Add(p => p.DisplayMonth, new DateTime(2025, 8, 1)));
+		Assert.Equal("7", cut.Find("select[aria-label='Month']").GetAttribute("value")); // August
+	}
+
+	[Fact]
+	public void HxCalendar_ClearValueWithoutDisplayMonth_DisplaysToday()
+	{
+		// Arrange
+		var cut = Render<HxCalendar>(parameters => parameters
+			.Add(p => p.Value, new DateTime(2020, 2, 10))
+			.Add(p => p.ValueChanged, (DateTime? _) => { })
+		);
+
+		// Act
+		cut.Render(parameters => parameters.Add(p => p.Value, null));
+
+		// Assert
+		var today = DateTime.Today;
+		Assert.Equal((today.Month - 1).ToString(), cut.Find("select[aria-label='Month']").GetAttribute("value"));
+		Assert.Equal(today.Year.ToString(), cut.Find("select[aria-label='Year']").GetAttribute("value"));
+	}
+
+	[Fact]
 	public async Task HxCalendar_SelectDate_UpdatesBoundValue()
 	{
 		using (CultureInfoExt.EnterScope(CultureInfo.GetCultureInfo("en-US")))
@@ -134,5 +172,37 @@ public class HxCalendarTests : BunitTestBase
 		{
 			Assert.Equal("button", button.GetAttribute("type"));
 		}
+	}
+
+	[Fact]
+	public void HxCalendar_ValueInMinDateMonth_PreviousMonthDisabled()
+	{
+		// Arrange + Act — the value is in the middle of the MinDate month, the previous month is entirely below MinDate
+		var cut = Render<HxCalendar>(parameters => parameters
+			.Add(p => p.Value, new DateTime(2024, 5, 15))
+			.Add(p => p.ValueChanged, (DateTime? _) => { })
+			.Add(p => p.MinDate, new DateTime(2024, 5, 1))
+		);
+
+		// Assert
+		var previousMonthButton = cut.FindAll("button.hx-calendar-navigation-button")[0];
+		Assert.True(previousMonthButton.HasAttribute("disabled"));
+	}
+
+	[Fact]
+	public void HxCalendar_Value_DisplayMonthChangedReportsFirstDayOfMonth()
+	{
+		// Arrange
+		DateTime? reportedMonth = null;
+
+		// Act
+		Render<HxCalendar>(parameters => parameters
+			.Add(p => p.Value, new DateTime(2024, 5, 15))
+			.Add(p => p.ValueChanged, (DateTime? _) => { })
+			.Add(p => p.DisplayMonthChanged, (DateTime newMonth) => { reportedMonth = newMonth; })
+		);
+
+		// Assert
+		Assert.Equal(new DateTime(2024, 5, 1), reportedMonth);
 	}
 }

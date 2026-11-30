@@ -251,8 +251,19 @@ public partial class HxButton : ComponentBase, ICascadeEnabledComponent
 		if (!clickInProgress || !SingleClickProtection)
 		{
 			clickInProgress = true;
-			await HandleClickCore(mouseEventArgs);
-			clickInProgress = false;
+			try
+			{
+				await HandleClickCore(mouseEventArgs);
+			}
+			finally
+			{
+				clickInProgress = false;
+				// Not redundant (BL0012): ComponentBase does not re-render after a failed or canceled event handler,
+				// the button would stay disabled (#1634).
+#pragma warning disable BL0012 // StateHasChanged is unnecessary
+				StateHasChanged();
+#pragma warning restore BL0012
+			}
 		}
 	}
 
@@ -275,7 +286,11 @@ public partial class HxButton : ComponentBase, ICascadeEnabledComponent
 		{
 			Contract.Requires<InvalidOperationException>(EditContextEffective != null, $"[{this.GetType().Name}] To use {nameof(OnValidClick)}/{nameof(OnInvalidClick)}, {nameof(EditContext)} must be supplied as a cascading value or explicit parameter.");
 
-			var isValid = EditContextEffective.Validate(); // Original .NET comment: This will likely become ValidateAsync later
+#if NET11_0_OR_GREATER
+			var isValid = await EditContextEffective.ValidateAsync();
+#else
+			var isValid = EditContextEffective.Validate();
+#endif
 
 			if (isValid && OnValidClick.HasDelegate)
 			{

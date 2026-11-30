@@ -2,6 +2,8 @@
 
 namespace Havit.Blazor.Components.Web.Bootstrap;
 
+#pragma warning disable BL0016 // JS interop call is not guarded with a try/catch block: JS interop exceptions are intentionally propagated to the caller (public methods) or to the renderer (lifecycle methods); disposal handles JSDisconnectedException separately.
+
 /// <summary>
 /// <see href="https://getbootstrap.com/docs/5.3/components/dropdowns/">Bootstrap Dropdown</see> toggle button which triggers the <see cref="HxDropdown"/> to open.
 /// </summary>
@@ -256,7 +258,10 @@ public class HxDropdownToggleElement : ComponentBase, IHxDropdownToggle, IAsyncD
 	[JSInvokable("HxDropdown_HandleJsShown")]
 	public async Task HandleJsShown()
 	{
-		((IDropdownContainer)DropdownContainer).IsOpen = true;
+		if (DropdownContainer is IDropdownContainer container)
+		{
+			container.IsOpen = true;
+		}
 		await InvokeOnShownAsync();
 	}
 
@@ -277,7 +282,10 @@ public class HxDropdownToggleElement : ComponentBase, IHxDropdownToggle, IAsyncD
 	[JSInvokable("HxDropdown_HandleJsHidden")]
 	public async Task HandleJsHidden()
 	{
-		((IDropdownContainer)DropdownContainer).IsOpen = false;
+		if (DropdownContainer is IDropdownContainer container)
+		{
+			container.IsOpen = false;
+		}
 		await InvokeOnHiddenAsync();
 	}
 

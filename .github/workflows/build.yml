@@ -33,12 +33,11 @@ jobs:
       run: mkdir a
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
       with:
         dotnet-version: |
-          8.0.x
-          9.0.x
           10.0.x
+          11.0.x
 
     - name: Cache NuGet packages
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -74,12 +73,12 @@ jobs:
     - name: Install Playwright browsers
       if: steps.playwright-cache.outputs.cache-hit != 'true'
       working-directory: s
-      run: pwsh Havit.Blazor.E2ETests/bin/Release/net10.0/playwright.ps1 install --with-deps
+      run: pwsh Havit.Blazor.E2ETests/bin/Release/net11.0/playwright.ps1 install --with-deps
 
     - name: Install Playwright system dependencies
       if: steps.playwright-cache.outputs.cache-hit == 'true'
       working-directory: s
-      run: pwsh Havit.Blazor.E2ETests/bin/Release/net10.0/playwright.ps1 install-deps
+      run: pwsh Havit.Blazor.E2ETests/bin/Release/net11.0/playwright.ps1 install-deps
 
     - name: Run unit tests
       id: run-unit-tests
@@ -104,21 +103,21 @@ jobs:
         file-name-only: true # not a property of dorny/test-reporter, but of jirikanda/test-reporter
 
     - name: Upload artifacts - PublicNuGets
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: PublicNuGets
         path: a/PublicNuGets
         compression-level: 0
 
     - name: Upload artifact - DocumentationWeb
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: DocumentationWeb
         path: a/DocumentationWeb
         compression-level: 0
 
     - name: Upload artifact - DocumentationMcp
-      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: DocumentationMcp
         path: a/DocumentationMcp

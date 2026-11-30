@@ -125,12 +125,8 @@ public class ApiDocModelBuilder : IApiDocModelBuilder
 			returnType = ApiRenderer.FormatType(invokeMethodInfo.ReturnType, true);
 		}
 
-		model.DelegateSignature = $"{returnType} {ApiRenderer.FormatType(model.Type, false)} (";
-		foreach (ParameterInfo param in invokeMethodInfo.GetParameters())
-		{
-			model.DelegateSignature += $"{ApiRenderer.FormatType(param.ParameterType)} {param.Name}";
-		}
-		model.DelegateSignature += ")";
+		var parameters = invokeMethodInfo.GetParameters().Select(param => $"{ApiRenderer.FormatType(param.ParameterType)} {param.Name}");
+		model.DelegateSignature = $"{returnType} {ApiRenderer.FormatType(model.Type, false)} ({string.Join(", ", parameters)})";
 	}
 
 	private void MapEnum(DocXmlReader reader, ApiDocModel model)
@@ -148,7 +144,7 @@ public class ApiDocModelBuilder : IApiDocModelBuilder
 		{
 			var enumMember = new EnumModel();
 			enumMember.Name = names[i];
-			enumMember.Value = (int)values.GetValue(i);
+			enumMember.Value = Convert.ToInt32(values.GetValue(i));
 			try
 			{
 				var enumValueComment = enumComments.ValueComments

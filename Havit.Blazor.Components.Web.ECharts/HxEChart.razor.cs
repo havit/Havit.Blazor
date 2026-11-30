@@ -7,6 +7,8 @@ using Microsoft.JSInterop;
 
 namespace Havit.Blazor.Components.Web.ECharts;
 
+#pragma warning disable BL0016 // JS interop call is not guarded with a try/catch block: JS interop exceptions are intentionally propagated to the caller (public methods) or to the renderer (lifecycle methods); disposal handles JSDisconnectedException separately.
+
 /// <summary>
 /// Component for convenient rendering of Apache ECharts.
 /// </summary>
@@ -58,6 +60,13 @@ public partial class HxEChart : IAsyncDisposable
 	/// <summary>
 	/// Invoked when the user moves the axis pointer (e.g., when hovering over a chart).
 	/// </summary>
+	/// <remarks>
+	/// Invoked while the pointer is moving, at most once per animation frame, and only when the axis pointer position changes
+	/// (including leaving the chart, with empty <see cref="EChartAxisPointerUpdatedEventArgs.AxesInfo"/>).
+	/// The same position may be sent again after the options change or after the pointer returns to the chart.
+	/// A new invocation waits until the previous one completes; when that takes longer than 1 second, it is sent anyway, so invocations may overlap.
+	/// The latest position wins.
+	/// </remarks>
 	[Parameter] public EventCallback<EChartAxisPointerUpdatedEventArgs> OnAxisPointerUpdated { get; set; }
 
 	/// <summary>
@@ -212,11 +221,7 @@ public partial class HxEChart : IAsyncDisposable
 
 	private async Task EnsureJsModuleAsync()
 	{
-#if NET9_0_OR_GREATER
 		_jsModule ??= await JSRuntime.InvokeAsync<IJSObjectReference>("import", Assets["./_content/Havit.Blazor.Components.Web.ECharts/HxEChart.js"]);
-#else
-		_jsModule ??= await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./_content/Havit.Blazor.Components.Web.ECharts/HxEChart.js");
-#endif
 	}
 
 	[JSInvokable("HandleClick")]

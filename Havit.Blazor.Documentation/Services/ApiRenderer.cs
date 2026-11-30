@@ -44,8 +44,10 @@ public static class ApiRenderer
 		typeName = typeName.Replace("`1", String.Empty);
 		typeName = typeName.Replace("`2", String.Empty);
 		typeName = typeName.Replace("`3", String.Empty);
+		typeName = Regex.Replace(typeName, @"\[(,*)\]", match => $"{{{match.Groups[1].Value}}}"); // keep array brackets, only generic arguments use [...]
 		typeName = typeName.Replace('[', '<');
 		typeName = typeName.Replace(']', '>');
+		typeName = Regex.Replace(typeName, @"\{(,*)\}", match => $"[{match.Groups[1].Value}]");
 		typeName = typeName.Replace(",", ", ");
 
 		if (typeName.StartsWith("Nullable<"))
