@@ -26,9 +26,20 @@ public static class MessageBoxServiceExtensions
 		return (result == MessageBoxButtons.Ok);
 	}
 
+	/// <summary>
+	/// Displays a confirmation message box with the default confirmation title
+	/// (<see cref="MessageBoxSettings.ConfirmationTitle"/>, falling back to the localized <c>Confirmation</c> text).
+	/// </summary>
 	public static async Task<bool> ConfirmAsync(this IHxMessageBoxService messageBoxService, MarkupString markupText)
 	{
-		return await messageBoxService.ConfirmAsync(title: "Confirmation", markupText); // TODO Localization
+		var result = await messageBoxService.ShowAsync(new MessageBoxRequest()
+		{
+			UseDefaultConfirmationTitle = true,
+			BodyTemplate = builder => builder.AddMarkupContent(0, markupText.Value),
+			Buttons = MessageBoxButtons.OkCancel
+		});
+
+		return (result == MessageBoxButtons.Ok);
 	}
 
 	public static async Task<bool> ConfirmAsync(this IHxMessageBoxService messageBoxService, string title, string text)
@@ -38,8 +49,19 @@ public static class MessageBoxServiceExtensions
 		return (result == MessageBoxButtons.Ok);
 	}
 
-	public static Task<bool> ConfirmAsync(this IHxMessageBoxService messageBoxService, string text)
+	/// <summary>
+	/// Displays a confirmation message box with the default confirmation title
+	/// (<see cref="MessageBoxSettings.ConfirmationTitle"/>, falling back to the localized <c>Confirmation</c> text).
+	/// </summary>
+	public static async Task<bool> ConfirmAsync(this IHxMessageBoxService messageBoxService, string text)
 	{
-		return messageBoxService.ConfirmAsync(title: "Confirmation", text); // TODO Localization
+		var result = await messageBoxService.ShowAsync(new MessageBoxRequest()
+		{
+			UseDefaultConfirmationTitle = true,
+			Text = text,
+			Buttons = MessageBoxButtons.OkCancel
+		});
+
+		return (result == MessageBoxButtons.Ok);
 	}
 }

@@ -58,6 +58,18 @@ public partial class HxMessageBox : ComponentBase
 	[Parameter] public string Title { get; set; }
 
 	/// <summary>
+	/// When <c>true</c> and the <see cref="Title"/> is not set (<c>null</c>), the default confirmation title is used
+	/// (<see cref="MessageBoxSettings.ConfirmationTitle"/> from <see cref="Settings"/> or <see cref="Defaults"/>, falling back to the localized <c>Confirmation</c> text).
+	/// The default is <c>false</c>.
+	/// </summary>
+	[Parameter] public bool UseDefaultConfirmationTitle { get; set; }
+
+	/// <summary>
+	/// Title to render. Returns the <see cref="Title"/>, or the default confirmation title when <see cref="UseDefaultConfirmationTitle"/> is set and the <see cref="Title"/> is <c>null</c>.
+	/// </summary>
+	protected string TitleEffective => Title ?? (UseDefaultConfirmationTitle ? (GetSettings()?.ConfirmationTitle ?? GetDefaults()?.ConfirmationTitle ?? MessageBoxLocalizer["ConfirmationTitle"]) : null);
+
+	/// <summary>
 	/// Header template (Header).
 	/// </summary>
 	[Parameter] public RenderFragment HeaderTemplate { get; set; }

@@ -123,6 +123,9 @@
   <data name="Cancel" xml:space="preserve">
     <value>Annulla</value>
   </data>
+  <data name="ConfirmationTitle" xml:space="preserve">
+    <value>Conferma</value>
+  </data>
   <data name="Ignore" xml:space="preserve">
     <value>Ignora</value>
   </data>

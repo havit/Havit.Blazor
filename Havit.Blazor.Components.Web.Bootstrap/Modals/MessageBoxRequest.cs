@@ -11,6 +11,12 @@ public struct MessageBoxRequest
 	public string Title { get; set; }
 
 	/// <summary>
+	/// When <c>true</c> and the <see cref="Title"/> is not set (<c>null</c>), the default confirmation title is used
+	/// (<see cref="MessageBoxSettings.ConfirmationTitle"/>, falling back to the localized <c>Confirmation</c> text).
+	/// </summary>
+	public bool UseDefaultConfirmationTitle { get; set; }
+
+	/// <summary>
 	/// Template for the header.
 	/// </summary>
 	public RenderFragment HeaderTemplate { get; set; }

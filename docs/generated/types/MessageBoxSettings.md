@@ -8,6 +8,7 @@ Settings for the `HxMessageBox` and derived components.
 |------|------|-------------|
 | AbortButtonText | `string` | Text for the Abort button. |
 | CancelButtonText | `string` | Text for the Cancel button. |
+| ConfirmationTitle | `string` | Title of a confirmation message box raised without an explicit title (`HxMessageBox.UseDefaultConfirmationTitle`, e.g. `IHxMessageBoxService.ConfirmAsync(text)`). When not set, the localized `Confirmation` text is used. Set to an empty string to render no title. |
 | IgnoreButtonText | `string` | Text for the Ignore button. |
 | ModalSettings | `ModalSettings` | Settings for the underlying `HxModal` component. |
 | NoButtonText | `string` | Text for the No button. |

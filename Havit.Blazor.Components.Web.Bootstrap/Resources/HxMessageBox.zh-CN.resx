@@ -123,6 +123,9 @@
   <data name="Cancel" xml:space="preserve">
     <value>取消</value>
   </data>
+  <data name="ConfirmationTitle" xml:space="preserve">
+    <value>确认</value>
+  </data>
   <data name="Ignore" xml:space="preserve">
     <value>忽略</value>
   </data>

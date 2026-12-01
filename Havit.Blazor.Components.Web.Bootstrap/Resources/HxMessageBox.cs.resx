@@ -123,6 +123,9 @@
   <data name="Cancel" xml:space="preserve">
     <value>Zrušit</value>
   </data>
+  <data name="ConfirmationTitle" xml:space="preserve">
+    <value>Potvrzení</value>
+  </data>
   <data name="Ignore" xml:space="preserve">
     <value>Přeskočit</value>
   </data>
