@@ -19,6 +19,7 @@ Component for displaying message boxes. Usually used via `HxMessageBoxService` a
 | ShowCloseButton | `bool?` | Indicates whether to show the close button. The default is taken from the underlying `HxModal` (`true`). |
 | Text | `string` | Content (body) text. |
 | Title | `string` | Title text (Header). |
+| UseDefaultConfirmationTitle | `bool` | When `true` and the `Title` is not set (`null`), the default confirmation title is used (`MessageBoxSettings.ConfirmationTitle` from `Settings` or `Defaults`, falling back to the localized `Confirmation` text). The default is `false`. |
 
 ## Event callbacks
 

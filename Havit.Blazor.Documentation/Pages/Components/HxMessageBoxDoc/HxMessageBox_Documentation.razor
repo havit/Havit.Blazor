@@ -15,6 +15,7 @@
 		<li><code>Task&lt;<a href="types/MessageBoxButtons">MessageBoxButtons</a>&gt; ShowAsync(<a href="types/MessageBoxRequest">MessageBoxRequest</a> request)</code> - original method</li>
 		<li><code>Task&lt;<a href="types/MessageBoxButtons">MessageBoxButtons</a>&gt; ShowAsync(string title, string text, <a href="types/MessageBoxButtons">MessageBoxButtons</a> buttons = <a href="types/MessageBoxButtons">MessageBoxButtons</a>.Ok, <a href="types/MessageBoxButtons">MessageBoxButtons</a>? primaryButton = null, string customButtonText = null)</code> - extension method</li>
 		<li><code>Task&lt;bool&gt; ConfirmAsync(string title, string text)</code> - extension method</li>
+		<li><code>Task&lt;bool&gt; ConfirmAsync(string text)</code> - extension method, uses the default confirmation title</li>
 		<li>...or you can add your own extension method</li>
 	</ul>
 	<Demo Type="typeof(HxMessageBoxService_Demo)" Tabs="false" />
@@ -33,6 +34,17 @@
 		define a unique header, and more to suit your specific requirements.
 	</p>
 	<Demo Type="typeof(HxMessageBoxService_Demo_CustomButtonTexts)" />
+
+	<DocHeading Title="Default confirmation title" />
+	<p>
+		The <code>ConfirmAsync</code> overloads without a <code>title</code> use the default confirmation title &ndash; the localized <code>Confirmation</code> text.
+		Set <code>HxMessageBox.Defaults.ConfirmationTitle</code> to change it application-wide (an empty string renders no title),
+		or use <code><a href="types/MessageBoxSettings">Settings</a>.ConfirmationTitle</code> of the <code><a href="types/MessageBoxRequest">MessageBoxRequest</a></code> for a single message box.
+	</p>
+	<p>
+		Your own extension methods can opt in to the same behavior by setting <code>UseDefaultConfirmationTitle = true</code>
+		on the <code><a href="types/MessageBoxRequest">MessageBoxRequest</a></code> and leaving its <code>Title</code> unset.
+	</p>
 
 	<DocHeading Title="No heading" />
 	<p>If you clear the <code>Title</code>, <code>HeaderTemplate</code>, and set <code>ShowCloseButton="false"</code>, the header won't show up.</p>

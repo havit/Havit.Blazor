@@ -123,6 +123,9 @@
   <data name="Cancel" xml:space="preserve">
     <value>Скасувати</value>
   </data>
+  <data name="ConfirmationTitle" xml:space="preserve">
+    <value>Підтвердження</value>
+  </data>
   <data name="Ignore" xml:space="preserve">
     <value>Ігнорувати</value>
   </data>

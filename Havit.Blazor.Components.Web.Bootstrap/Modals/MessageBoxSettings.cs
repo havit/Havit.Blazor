@@ -23,6 +23,13 @@ public record MessageBoxSettings
 	public ModalSettings ModalSettings { get; set; }
 
 	/// <summary>
+	/// Title of a confirmation message box raised without an explicit title
+	/// (<see cref="HxMessageBox.UseDefaultConfirmationTitle"/>, e.g. <c>IHxMessageBoxService.ConfirmAsync(text)</c>).
+	/// When not set, the localized <c>Confirmation</c> text is used. Set to an empty string to render no title.
+	/// </summary>
+	public string ConfirmationTitle { get; set; }
+
+	/// <summary>
 	/// Text for the OK button.
 	/// </summary>
 	public string OkButtonText { get; set; }

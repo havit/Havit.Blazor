@@ -9220,6 +9220,18 @@
             Title text (Header).
             </summary>
         </member>
+        <member name="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.UseDefaultConfirmationTitle">
+            <summary>
+            When <c>true</c> and the <see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.Title"/> is not set (<c>null</c>), the default confirmation title is used
+            (<see cref="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.ConfirmationTitle"/> from <see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.Settings"/> or <see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.Defaults"/>, falling back to the localized <c>Confirmation</c> text).
+            The default is <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.TitleEffective">
+            <summary>
+            Title to render. Returns the <see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.Title"/>, or the default confirmation title when <see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.UseDefaultConfirmationTitle"/> is set and the <see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.Title"/> is <c>null</c>.
+            </summary>
+        </member>
         <member name="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.HeaderTemplate">
             <summary>
             Header template (Header).
@@ -9519,6 +9531,12 @@
             Title in the header.
             </summary>
         </member>
+        <member name="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxRequest.UseDefaultConfirmationTitle">
+            <summary>
+            When <c>true</c> and the <see cref="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxRequest.Title"/> is not set (<c>null</c>), the default confirmation title is used
+            (<see cref="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.ConfirmationTitle"/>, falling back to the localized <c>Confirmation</c> text).
+            </summary>
+        </member>
         <member name="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxRequest.HeaderTemplate">
             <summary>
             Template for the header.
@@ -9574,6 +9592,18 @@
             Adds <see cref="T:Havit.Blazor.Components.Web.Bootstrap.IHxMessageBoxService"/> support to be able to display message boxes using HxMessageBoxHost.
             </summary>
         </member>
+        <member name="M:Havit.Blazor.Components.Web.Bootstrap.MessageBoxServiceExtensions.ConfirmAsync(Havit.Blazor.Components.Web.Bootstrap.IHxMessageBoxService,Microsoft.AspNetCore.Components.MarkupString)">
+            <summary>
+            Displays a confirmation message box with the default confirmation title
+            (<see cref="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.ConfirmationTitle"/>, falling back to the localized <c>Confirmation</c> text).
+            </summary>
+        </member>
+        <member name="M:Havit.Blazor.Components.Web.Bootstrap.MessageBoxServiceExtensions.ConfirmAsync(Havit.Blazor.Components.Web.Bootstrap.IHxMessageBoxService,System.String)">
+            <summary>
+            Displays a confirmation message box with the default confirmation title
+            (<see cref="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.ConfirmationTitle"/>, falling back to the localized <c>Confirmation</c> text).
+            </summary>
+        </member>
         <member name="T:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings">
             <summary>
             Settings for the <see cref="T:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox"/> and derived components.
@@ -9592,6 +9622,13 @@
         <member name="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.ModalSettings">
             <summary>
             Settings for the underlying <see cref="T:Havit.Blazor.Components.Web.Bootstrap.HxModal"/> component.
+            </summary>
+        </member>
+        <member name="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.ConfirmationTitle">
+            <summary>
+            Title of a confirmation message box raised without an explicit title
+            (<see cref="P:Havit.Blazor.Components.Web.Bootstrap.HxMessageBox.UseDefaultConfirmationTitle"/>, e.g. <c>IHxMessageBoxService.ConfirmAsync(text)</c>).
+            When not set, the localized <c>Confirmation</c> text is used. Set to an empty string to render no title.
             </summary>
         </member>
         <member name="P:Havit.Blazor.Components.Web.Bootstrap.MessageBoxSettings.OkButtonText">

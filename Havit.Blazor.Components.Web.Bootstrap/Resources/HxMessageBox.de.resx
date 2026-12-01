@@ -17,6 +17,9 @@
 	<data name="Cancel" xml:space="preserve">
 		<value>Abbrechen</value>
 	</data>
+	<data name="ConfirmationTitle" xml:space="preserve">
+		<value>Bestätigung</value>
+	</data>
 	<data name="Ignore" xml:space="preserve">
 		<value>Ignorieren</value>
 	</data>
