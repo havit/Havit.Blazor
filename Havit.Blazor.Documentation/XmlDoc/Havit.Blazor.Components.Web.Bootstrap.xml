@@ -116,6 +116,24 @@
             Collapses the item.
             </summary>
         </member>
+        <member name="M:Havit.Blazor.Components.Web.Bootstrap.HxAccordionItem.GetItemCssClass">
+            <summary>
+            Gets the CSS class(es) rendered to the accordion item (<c>.accordion-item</c>). <br />
+            Override in derived components to add custom CSS classes.
+            </summary>
+        </member>
+        <member name="M:Havit.Blazor.Components.Web.Bootstrap.HxAccordionItem.GetHeaderCssClass">
+            <summary>
+            Gets the CSS class(es) rendered to the accordion item header (<c>.accordion-header</c>). <br />
+            Override in derived components to add custom CSS classes.
+            </summary>
+        </member>
+        <member name="M:Havit.Blazor.Components.Web.Bootstrap.HxAccordionItem.GetBodyCssClass">
+            <summary>
+            Gets the CSS class(es) rendered to the accordion item body (<c>.accordion-body</c>). <br />
+            Override in derived components to add custom CSS classes.
+            </summary>
+        </member>
         <member name="T:Havit.Blazor.Components.Web.Bootstrap.HxAlert">
             <summary>
             <see href="https://getbootstrap.com/docs/5.3/components/alerts/">Bootstrap alert</see> component.<br />
