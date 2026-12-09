@@ -58,7 +58,7 @@
 		<PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(AspNetCoreVersion11)" Condition="'$(TargetFramework)' == 'net11.0'" />
 	</ItemGroup>
 	<ItemGroup Condition="'$(ProjectName.EndsWith(`Tests`))' == 'False'">
-		<GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1">
+		<GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
 		</GlobalPackageReference>
