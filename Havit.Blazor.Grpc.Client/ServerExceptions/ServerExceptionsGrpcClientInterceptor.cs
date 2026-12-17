@@ -1,6 +1,7 @@
 ﻿using System.Runtime.ExceptionServices;
 using Grpc.Core;
 using Grpc.Core.Interceptors;
+using Havit.Blazor.Grpc.Core.RateLimiting;
 using Microsoft.Extensions.Logging;
 
 namespace Havit.Blazor.Grpc.Client.ServerExceptions;
@@ -40,8 +41,10 @@ public class ServerExceptionsGrpcClientInterceptor : Interceptor
 			return await responseTask;
 #pragma warning restore VSTHRD003 // Avoid awaiting foreign Tasks
 		}
-		catch (RpcException e) when (e.Status.StatusCode == StatusCode.FailedPrecondition)
+		catch (RpcException e) when ((e.Status.StatusCode == StatusCode.FailedPrecondition) || IsRateLimitedRejection(e))
 		{
+			// FailedPrecondition: OperationFailedException thrown on the server (see ServerExceptionsGrpcServerInterceptor)
+			// ResourceExhausted + hx-rate-limited: rate-limiter rejection (see OnRejectedContextGrpcExtensions.TryWriteGrpcRejection)
 			string errorMessage = e.Status.Detail;
 
 			_logger.LogWarning($"{nameof(OperationFailedException)}: {errorMessage}");
@@ -64,5 +67,15 @@ public class ServerExceptionsGrpcClientInterceptor : Interceptor
 			ExceptionDispatchInfo.Capture(e).Throw();
 			throw; // to satisfy the compiler
 		}
+	}
+
+	/// <summary>
+	/// Returns <c>true</c> for a <c>ResourceExhausted</c> status written by the server-side rate-limiter rejection (marked with the <c>hx-rate-limited</c> metadata).
+	/// Other <c>ResourceExhausted</c> statuses (e.g. a message exceeding the maximum configured size) are not affected.
+	/// </summary>
+	private static bool IsRateLimitedRejection(RpcException e)
+	{
+		return (e.Status.StatusCode == StatusCode.ResourceExhausted)
+			&& (e.Trailers?.GetValue(GrpcRateLimitingConstants.RateLimitedMetadataKey) == GrpcRateLimitingConstants.RateLimitedMetadataValue);
 	}
 }
