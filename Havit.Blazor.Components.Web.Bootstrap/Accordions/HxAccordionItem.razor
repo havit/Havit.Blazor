@@ -1,6 +1,6 @@
 ﻿@namespace Havit.Blazor.Components.Web.Bootstrap
-<div class="@CssClassHelper.Combine("hx-accordion-item accordion-item", CssClass)">
-    <h2 class="@CssClassHelper.Combine("accordion-header", HeaderCssClass)" id="header-@_idEffective">
+<div class="@GetItemCssClass()">
+    <h2 class="@GetHeaderCssClass()" id="header-@_idEffective">
         <button type="button"
                 class="@CssClassHelper.Combine("accordion-button", _lastKnownStateIsExpanded ? null : "collapsed")"
                 data-bs-toggle="collapse"
@@ -18,7 +18,7 @@
                 OnShown="HandleCollapseShown"
                 OnHidden="HandleCollapseHidden"
                 aria-labelledby="@("header-" + _idEffective)">
-        <div class="@CssClassHelper.Combine("accordion-body", BodyCssClass)">
+        <div class="@GetBodyCssClass()">
             @BodyTemplate
         </div>
     </HxCollapse>

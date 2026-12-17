@@ -148,5 +148,32 @@ public partial class HxAccordionItem : ComponentBase
 		await InvokeOnCollapsedAsync(Id);
 	}
 
+	/// <summary>
+	/// Gets the CSS class(es) rendered to the accordion item (<c>.accordion-item</c>). <br />
+	/// Override in derived components to add custom CSS classes.
+	/// </summary>
+	protected virtual string GetItemCssClass()
+	{
+		return CssClassHelper.Combine("hx-accordion-item accordion-item", CssClass);
+	}
+
+	/// <summary>
+	/// Gets the CSS class(es) rendered to the accordion item header (<c>.accordion-header</c>). <br />
+	/// Override in derived components to add custom CSS classes.
+	/// </summary>
+	protected virtual string GetHeaderCssClass()
+	{
+		return CssClassHelper.Combine("accordion-header", HeaderCssClass);
+	}
+
+	/// <summary>
+	/// Gets the CSS class(es) rendered to the accordion item body (<c>.accordion-body</c>). <br />
+	/// Override in derived components to add custom CSS classes.
+	/// </summary>
+	protected virtual string GetBodyCssClass()
+	{
+		return CssClassHelper.Combine("accordion-body", BodyCssClass);
+	}
+
 	private bool IsSetToBeExpanded() => ParentAccordion.ExpandedItemIds.Contains(Id);
 }

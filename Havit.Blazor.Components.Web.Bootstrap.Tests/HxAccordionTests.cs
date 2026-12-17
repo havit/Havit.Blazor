@@ -153,4 +153,30 @@ public class HxAccordionTests : BunitTestBase
 		var accordion = cut.Find("div.accordion");
 		Assert.True(accordion.ClassList.Contains("custom-accordion"));
 	}
+
+	[Fact]
+	public void HxAccordionItem_DerivedComponentOverridingCssClassMethods_ExtendsDefaultAndConsumerClasses()
+	{
+		// Act
+		var cut = Render<HxAccordion>(p => p
+			.AddChildContent<CustomClassesAccordionItem>(item => item
+				.Add(i => i.Id, "item1")
+				.Add(i => i.CssClass, "consumer-item")
+				.Add(i => i.HeaderCssClass, "consumer-header")
+				.Add(i => i.BodyCssClass, "consumer-body")
+				.Add(i => i.HeaderTemplate, (RenderFragment)(b => b.AddContent(0, "Header")))
+				.Add(i => i.BodyTemplate, (RenderFragment)(b => b.AddContent(0, "Body")))));
+
+		// Assert - classes from the derived component are added to (not replacing) the default and consumer-supplied ones
+		Assert.Equal(["hx-accordion-item", "accordion-item", "consumer-item", "derived-item"], cut.Find("div.hx-accordion-item").ClassList);
+		Assert.Equal(["accordion-header", "consumer-header", "derived-header"], cut.Find("h2.accordion-header").ClassList);
+		Assert.Equal(["accordion-body", "consumer-body", "derived-body"], cut.Find("div.accordion-body").ClassList);
+	}
+
+	private class CustomClassesAccordionItem : HxAccordionItem
+	{
+		protected override string GetItemCssClass() => CssClassHelper.Combine(base.GetItemCssClass(), "derived-item");
+		protected override string GetHeaderCssClass() => CssClassHelper.Combine(base.GetHeaderCssClass(), "derived-header");
+		protected override string GetBodyCssClass() => CssClassHelper.Combine(base.GetBodyCssClass(), "derived-body");
+	}
 }
