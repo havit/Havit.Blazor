@@ -75,5 +75,6 @@ Details:
 - The client handles only `ResourceExhausted` with the `hx-rate-limited` marker; other `ResourceExhausted` errors (e.g. a message exceeding the maximum configured size) stay `RpcException`.
 - The message factory runs in the culture of the client (`hx-culture` request header), because `OnRejected` runs before the gRPC pipeline.
 - The order of `UseGrpcWeb()` and `UseRateLimiter()` does not matter.
+- Cross-origin clients (the WebAssembly app served from another origin than the API): the browser exposes only the response headers the CORS policy lists, so the policy must expose `hx-rate-limited` (and `grpc-retry-pushback-ms` if used) besides `grpc-status` and `grpc-message`, e.g. `.WithExposedHeaders("grpc-status", "grpc-message", "hx-rate-limited", "grpc-retry-pushback-ms")`, and `UseCors()` must run before `UseRateLimiter()`, so that the rejection gets the CORS headers. Otherwise the client gets an `RpcException` instead of `OperationFailedException`. Same-origin apps (the usual hosted Blazor WebAssembly) need nothing.
 - `TryWriteGrpcRejection` returns `false` for non-gRPC requests, so the application keeps its own handling.
 - Do not add `ResourceExhausted` to the retryable status codes of the client retry policy: `Grpc.Net.Client` uses it for oversized messages too.
