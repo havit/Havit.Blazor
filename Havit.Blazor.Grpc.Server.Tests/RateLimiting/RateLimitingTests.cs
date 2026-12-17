@@ -79,6 +79,7 @@ public class RateLimitingTests
 	[InlineData(false, "application/grpc-web+proto")]
 	[InlineData(true, "application/grpc-web-text")]
 	[InlineData(false, "application/grpc-web-text")]
+	[InlineData(true, "application/grpc")]
 	[InlineData(false, "application/grpc")]
 	public async Task TryWriteGrpcRejection_OverLimitCall_WritesTrailersOnlyResponse(bool grpcWebBeforeRateLimiter, string contentType)
 	{
