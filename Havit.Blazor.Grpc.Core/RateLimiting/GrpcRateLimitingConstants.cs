@@ -7,7 +7,7 @@ public static class GrpcRateLimitingConstants
 {
 	/// <summary>
 	/// Response metadata (header) marking a <c>ResourceExhausted</c> status written by the rate-limiter rejection
-	/// (<c>TryWriteGrpcRejectionAsync</c> on the server).
+	/// (<c>OnRejectedContextGrpcExtensions.TryWriteGrpcRejection</c> in Havit.Blazor.Grpc.Server).
 	/// The client turns such a status into an <c>OperationFailedException</c>.
 	/// Other <c>ResourceExhausted</c> sources (e.g. a message exceeding the maximum configured size) do not carry it.
 	/// </summary>
