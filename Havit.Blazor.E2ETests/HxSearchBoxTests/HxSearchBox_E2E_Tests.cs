@@ -78,4 +78,36 @@ public class HxSearchBox_E2E_Tests : TestAppTestBase
 		await Expect(input).ToHaveValueAsync("");
 		await Expect(currentTextQueryDisplay).ToHaveTextAsync("");
 	}
+
+	[Fact]
+	public async Task HxSearchBox_ClickIntoFocusedInput_KeepsSuggestionsOpen()
+	{
+		// Arrange - show suggestions, then move the focus away so that they close
+		await NavigateToTestAppAsync("/HxSearchBox_E2E");
+
+		var input = Page.Locator("input[inputmode='search']");
+		var suggestion = Page.Locator(".dropdown-item:has-text('Apple')");
+
+		await input.ClickAsync();
+		await input.FillAsync("App");
+		await Expect(suggestion).ToBeVisibleAsync(new() { Timeout = 5_000 });
+
+		await Page.Mouse.ClickAsync(1200, 700); // an empty spot, the open suggestions cover the elements below the input
+		await Expect(suggestion).ToBeHiddenAsync();
+
+		// Focus without a click (as from the keyboard) opens the suggestions
+		await input.FocusAsync();
+		await Expect(suggestion).ToBeVisibleAsync(new() { Timeout = 5_000 });
+
+		// Act - click into the already focused input
+		await input.ClickAsync();
+		await Page.WaitForTimeoutAsync(500);
+
+		// Assert - the suggestions stay open (#1960)
+		await Expect(suggestion).ToBeVisibleAsync();
+
+		// ...and the next hide is not cancelled
+		await input.PressAsync("Escape");
+		await Expect(suggestion).ToBeHiddenAsync(new() { Timeout = 5_000 });
+	}
 }
