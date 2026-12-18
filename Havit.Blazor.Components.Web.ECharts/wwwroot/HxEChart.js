@@ -57,12 +57,10 @@ export function setupChart(id, dotnetReference, options, autoResize, subscribeOn
 	if (axisPointerUpdate) {
 		// the consumer may reset its state together with the new options - send the next update even when the axis pointer has not moved
 		// (ECharts does not fire updateAxisPointer after setOption, the next one comes with the next pointer move)
-		if (axisPointerUpdate.pendingKey === axisPointerUpdate.sentKey) {
-			// the pending position has already been sent - do not replay it (with params from the old options) when the call in flight completes
-			// (a newer position not sent yet is kept, the pointer may have stopped there)
-			axisPointerUpdate.pendingKey = null;
-			axisPointerUpdate.pendingParams = null;
-		}
+		// a position not sent yet belongs to the old options (its data index points into the old data) - drop it,
+		// so neither the scheduled frame nor the completion of the call in flight sends it
+		axisPointerUpdate.pendingKey = null;
+		axisPointerUpdate.pendingParams = null;
 		axisPointerUpdate.sentKey = null;
 	}
 
