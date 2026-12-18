@@ -23,6 +23,8 @@
 		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="$(AspNetCoreVersion11)" Condition="'$(TargetFramework)' == 'net11.0'" />
 		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="$(AspNetCoreVersion11)" />
 		<PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(AspNetCoreVersion11)" />
+		<PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="$(AspNetCoreVersion10)" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="$(AspNetCoreVersion11)" Condition="'$(TargetFramework)' == 'net11.0'" />
 		<PackageVersion Include="Microsoft.CodeAnalysis" Version="5.12.0" />
 		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
 		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp.SourceGenerators.Testing" Version="1.1.4" />

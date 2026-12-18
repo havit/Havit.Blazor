@@ -13,11 +13,14 @@
 
 	<ItemGroup>
 		<PackageReference Include="xunit.v3.mtp-v2" />
+		<PackageReference Include="Microsoft.AspNetCore.TestHost" />
 		<PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\Havit.Blazor.Grpc.Client\Havit.Blazor.Grpc.Client.csproj" />
 		<ProjectReference Include="..\Havit.Blazor.Grpc.Server\Havit.Blazor.Grpc.Server.csproj" />
+		<ProjectReference Include="..\Havit.Blazor.Grpc.TestContracts\Havit.Blazor.Grpc.TestContracts.csproj" />
 	</ItemGroup>
 
 </Project>
