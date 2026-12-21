@@ -14,6 +14,21 @@ public class ComponentDemosProvider : IComponentDemosProvider
 	/// </summary>
 	public IReadOnlyList<string> GetComponentDemoFileNames(string componentName)
 	{
+		return GetComponentDemoResources(componentName)
+			.Select(r => ExtractFileName(r))
+			.ToList();
+	}
+
+	/// <summary>
+	/// Returns the resource names of all demo samples for the specified component.
+	/// </summary>
+	public IReadOnlyList<string> GetComponentDemoResourceNames(string componentName)
+	{
+		return GetComponentDemoResources(componentName).ToArray();
+	}
+
+	private static IEnumerable<string> GetComponentDemoResources(string componentName)
+	{
 		// Normalize component name by stripping generic type arguments (e.g., "HxGrid<TItem>" -> "HxGrid")
 		int openingBracePosition = componentName.IndexOf("<", StringComparison.Ordinal);
 		if (openingBracePosition > 0)
@@ -25,22 +40,7 @@ public class ComponentDemosProvider : IComponentDemosProvider
 			.Where(r => r.EndsWith(".razor", StringComparison.Ordinal)
 				&& r.Contains("Demo", StringComparison.Ordinal)
 				&& ExtractFileName(r).StartsWith(componentName + "_", StringComparison.OrdinalIgnoreCase))
-			.OrderBy(r => r, StringComparer.Ordinal)
-			.Select(r => ExtractFileName(r))
-			.ToList();
-	}
-
-	/// <summary>
-	/// Returns the resource names of all demo samples for the specified component.
-	/// </summary>
-	public IReadOnlyList<string> GetComponentDemoResourceNames(string componentName)
-	{
-		return s_documentationAssembly.GetManifestResourceNames()
-			.Where(r => r.EndsWith(".razor", StringComparison.Ordinal)
-				&& r.Contains("Demo", StringComparison.Ordinal)
-				&& ExtractFileName(r).StartsWith(componentName + "_", StringComparison.OrdinalIgnoreCase))
-			.OrderBy(r => r, StringComparer.Ordinal)
-			.ToArray();
+			.OrderBy(r => r, StringComparer.Ordinal);
 	}
 
 	/// <summary>
