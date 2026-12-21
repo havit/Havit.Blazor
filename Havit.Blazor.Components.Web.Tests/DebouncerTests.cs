@@ -27,12 +27,25 @@ public class DebouncerTests
 			var firstActionRuns = 0;
 			var secondActionRuns = 0;
 
-			// Act
-			var first = debouncer.DebounceAsync(1, _ =>
+			// Act: retry with a longer delay if the timer completes before the await suspends.
+			Task first;
+			var delayMs = 1;
+			while (true)
 			{
-				firstActionRuns++;
-				return Task.CompletedTask;
-			});
+				firstActionRuns = 0;
+				first = debouncer.DebounceAsync(delayMs, _ =>
+				{
+					firstActionRuns++;
+					return Task.CompletedTask;
+				});
+				if (!first.IsCompleted)
+				{
+					break;
+				}
+				await first;
+				Assert.True(delayMs < 10_000, "the delay always completed synchronously");
+				delayMs *= 10;
+			}
 			Assert.True(context.WaitForQueued(5_000)); // wait for the delay continuation to be queued
 			var second = debouncer.DebounceAsync(10_000, _ =>
 			{
@@ -68,11 +81,24 @@ public class DebouncerTests
 		{
 			var debouncer = new Debouncer();
 			var actionRan = false;
-			var task = debouncer.DebounceAsync(1, _ =>
+			Task task;
+			var delayMs = 1;
+			while (true)
 			{
-				actionRan = true;
-				return Task.CompletedTask;
-			});
+				actionRan = false;
+				task = debouncer.DebounceAsync(delayMs, _ =>
+				{
+					actionRan = true;
+					return Task.CompletedTask;
+				});
+				if (!task.IsCompleted)
+				{
+					break;
+				}
+				await task;
+				Assert.True(delayMs < 10_000, "the delay always completed synchronously");
+				delayMs *= 10;
+			}
 			Assert.True(context.WaitForQueued(5_000)); // wait for the delay continuation to be queued
 
 			// Act
