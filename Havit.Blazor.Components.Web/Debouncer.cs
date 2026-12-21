@@ -18,22 +18,24 @@ public class Debouncer : IDisposable
 	{
 		try
 		{
-			if (_debounceCancellationTokenSource != null)
+			var previousCancellationTokenSource = _debounceCancellationTokenSource;
+			var cancellationTokenSource = _debounceCancellationTokenSource = new CancellationTokenSource();
+			if (previousCancellationTokenSource != null)
 			{
 #pragma warning disable VSTHRD103 // Call async methods when in an async method
 				// TODO Consider CancelAsync() for net8+
-				_debounceCancellationTokenSource?.Cancel();
+				previousCancellationTokenSource.Cancel();
 #pragma warning restore VSTHRD103 // Call async methods when in an async method
-				_debounceCancellationTokenSource?.Dispose();
+				previousCancellationTokenSource.Dispose();
 			}
 
-			_debounceCancellationTokenSource = new CancellationTokenSource();
+			var cancellationToken = cancellationTokenSource.Token;
+			await Task.Delay(millisecondsDelay, cancellationToken);
+			cancellationToken.ThrowIfCancellationRequested();
 
-			await Task.Delay(millisecondsDelay, _debounceCancellationTokenSource.Token);
-
-			await actionAsync(_debounceCancellationTokenSource.Token);
+			await actionAsync(cancellationToken);
 		}
-		catch (TaskCanceledException)
+		catch (OperationCanceledException)
 		{
 			// NOOP
 		}
