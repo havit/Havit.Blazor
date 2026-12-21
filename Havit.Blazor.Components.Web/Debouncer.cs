@@ -20,6 +20,8 @@ public class Debouncer : IDisposable
 		{
 			var previousCancellationTokenSource = _debounceCancellationTokenSource;
 			var cancellationTokenSource = _debounceCancellationTokenSource = new CancellationTokenSource();
+			// Capture the token before cancelling the previous source: a cancellation callback can reenter DebounceAsync and dispose this source.
+			var cancellationToken = cancellationTokenSource.Token;
 			if (previousCancellationTokenSource != null)
 			{
 #pragma warning disable VSTHRD103 // Call async methods when in an async method
@@ -29,7 +31,6 @@ public class Debouncer : IDisposable
 				previousCancellationTokenSource.Dispose();
 			}
 
-			var cancellationToken = cancellationTokenSource.Token;
 			await Task.Delay(millisecondsDelay, cancellationToken);
 			cancellationToken.ThrowIfCancellationRequested();
 

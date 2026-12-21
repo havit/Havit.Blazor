@@ -33,7 +33,7 @@ public class DebouncerTests
 				firstActionRuns++;
 				return Task.CompletedTask;
 			});
-			Thread.Sleep(50); // let the first delay complete and queue its continuation
+			Assert.True(context.WaitForQueued(5_000)); // wait for the delay continuation to be queued
 			var second = debouncer.DebounceAsync(10_000, _ =>
 			{
 				secondActionRuns++;
@@ -45,6 +45,7 @@ public class DebouncerTests
 			Assert.Equal(0, firstActionRuns);
 
 			debouncer.Dispose();
+			Assert.True(context.WaitForQueued(5_000)); // wait for the cancellation continuation to be queued
 			context.Pump();
 			await first;
 			await second;
@@ -72,7 +73,7 @@ public class DebouncerTests
 				actionRan = true;
 				return Task.CompletedTask;
 			});
-			Thread.Sleep(50); // let the delay complete and queue its continuation
+			Assert.True(context.WaitForQueued(5_000)); // wait for the delay continuation to be queued
 
 			// Act
 			debouncer.Dispose();
@@ -88,13 +89,37 @@ public class DebouncerTests
 		}
 	}
 
+	[Fact]
+	public async Task DebounceAsync_CancellationCallbackReentersDebounceAsync_OuterCallIsCanceledNotFaulted()
+	{
+		// Arrange
+		using var debouncer = new Debouncer();
+		Task nested = null;
+		await debouncer.DebounceAsync(1, token =>
+		{
+			token.Register(() => nested = debouncer.DebounceAsync(1, _ => Task.CompletedTask));
+			return Task.CompletedTask;
+		});
+
+		// Act + Assert: the cancellation callback starts a new debounce while the previous call is cancelling.
+		await debouncer.DebounceAsync(10_000, _ => Task.CompletedTask);
+		Assert.NotNull(nested);
+		await nested;
+	}
+
 	private sealed class QueuedSynchronizationContext : SynchronizationContext
 	{
+		private readonly object _sync = new();
 		private readonly Queue<(SendOrPostCallback Callback, object State)> _queue = new();
+		private readonly SemaphoreSlim _queued = new(0);
 
 		public override void Post(SendOrPostCallback d, object state)
 		{
-			_queue.Enqueue((d, state));
+			lock (_sync)
+			{
+				_queue.Enqueue((d, state));
+			}
+			_queued.Release();
 		}
 
 		public override void Send(SendOrPostCallback d, object state)
@@ -102,12 +127,22 @@ public class DebouncerTests
 			d(state);
 		}
 
+		public bool WaitForQueued(int millisecondsTimeout) => _queued.Wait(millisecondsTimeout);
+
 		public void Pump()
 		{
-			while (_queue.Count > 0)
+			while (true)
 			{
-				var (callback, state) = _queue.Dequeue();
-				callback(state);
+				(SendOrPostCallback Callback, object State) item;
+				lock (_sync)
+				{
+					if (_queue.Count == 0)
+					{
+						return;
+					}
+					item = _queue.Dequeue();
+				}
+				item.Callback(item.State);
 			}
 		}
 	}
