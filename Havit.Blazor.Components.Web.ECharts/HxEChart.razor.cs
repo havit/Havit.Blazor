@@ -98,6 +98,7 @@ public partial class HxEChart : IAsyncDisposable
 			{
 				new JsonStringEnumConverter(JsonNamingPolicy.CamelCase),
 				new JSFuncConverter(),
+				new JSFuncReferenceConverter(),
 			}
 		};
 	}
@@ -268,8 +269,27 @@ public partial class HxEChart : IAsyncDisposable
 	/// <summary>
 	/// Represents a JavaScript function to be passed to the ECharts options.
 	/// </summary>
+	/// <remarks>
+	/// The raw code is evaluated in the browser, so a chart using <see cref="JSFunc"/> requires <c>'unsafe-eval'</c> in the <c>script-src</c>
+	/// directive of the Content Security Policy. Use <see cref="JSFuncReference"/> to avoid that.
+	/// Charts without <see cref="JSFunc"/> do not evaluate any code.
+	/// </remarks>
 	/// <param name="RawCode">The raw JavaScript code.</param>
 	public record JSFunc(string RawCode);
+
+	/// <summary>
+	/// Represents a reference to a JavaScript function defined by the application (e.g. in its own static JS file),
+	/// to be passed to the ECharts options. Unlike <see cref="JSFunc"/>, it does not require <c>'unsafe-eval'</c> in the Content Security Policy.
+	/// </summary>
+	/// <param name="Identifier">
+	/// The path of the function on <c>window</c>, e.g. <c>myCharts.valueFormatter</c> for <c>window.myCharts.valueFormatter</c>.
+	/// </param>
+	/// <param name="Args">
+	/// Optional arguments. When any are passed, the referenced function is called as a factory with these arguments
+	/// (<c>fn(...args)</c>) and the function it returns is used in the options.
+	/// The arguments are serialized as JSON, so parameters such as a culture or a unit are passed as data instead of being concatenated into code.
+	/// </param>
+	public record JSFuncReference(string Identifier, params object[] Args);
 
 	private class JSFuncConverter : JsonConverter<JSFunc>
 	{
@@ -280,7 +300,30 @@ public partial class HxEChart : IAsyncDisposable
 
 		public override void Write(Utf8JsonWriter writer, JSFunc value, JsonSerializerOptions options)
 		{
-			writer.WriteRawValue(value.RawCode, true);
+			// a marker object keeps the options valid JSON, HxEChart.js replaces it with the function
+			writer.WriteStartObject();
+			writer.WriteString("$hxJSFunc", value.RawCode);
+			writer.WriteEndObject();
+		}
+	}
+
+	private class JSFuncReferenceConverter : JsonConverter<JSFuncReference>
+	{
+		public override JSFuncReference Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+		{
+			throw new NotSupportedException();
+		}
+
+		public override void Write(Utf8JsonWriter writer, JSFuncReference value, JsonSerializerOptions options)
+		{
+			writer.WriteStartObject();
+			writer.WriteString("$hxJSFuncRef", value.Identifier);
+			if (value.Args is { Length: > 0 })
+			{
+				writer.WritePropertyName("args");
+				JsonSerializer.Serialize(writer, value.Args, options);
+			}
+			writer.WriteEndObject();
 		}
 	}
 }

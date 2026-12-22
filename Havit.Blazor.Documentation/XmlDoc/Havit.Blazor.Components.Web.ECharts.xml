@@ -185,16 +185,66 @@
             <summary>
             Represents a JavaScript function to be passed to the ECharts options.
             </summary>
+            <remarks>
+            The raw code is evaluated in the browser, so a chart using <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc"/> requires <c>'unsafe-eval'</c> in the <c>script-src</c>
+            directive of the Content Security Policy. Use <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFuncReference"/> to avoid that.
+            Charts without <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc"/> do not evaluate any code.
+            </remarks>
             <param name="RawCode">The raw JavaScript code.</param>
         </member>
         <member name="M:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc.#ctor(System.String)">
             <summary>
             Represents a JavaScript function to be passed to the ECharts options.
             </summary>
+            <remarks>
+            The raw code is evaluated in the browser, so a chart using <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc"/> requires <c>'unsafe-eval'</c> in the <c>script-src</c>
+            directive of the Content Security Policy. Use <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFuncReference"/> to avoid that.
+            Charts without <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc"/> do not evaluate any code.
+            </remarks>
             <param name="RawCode">The raw JavaScript code.</param>
         </member>
         <member name="P:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc.RawCode">
             <summary>The raw JavaScript code.</summary>
+        </member>
+        <member name="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFuncReference">
+            <summary>
+            Represents a reference to a JavaScript function defined by the application (e.g. in its own static JS file),
+            to be passed to the ECharts options. Unlike <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc"/>, it does not require <c>'unsafe-eval'</c> in the Content Security Policy.
+            </summary>
+            <param name="Identifier">
+            The path of the function on <c>window</c>, e.g. <c>myCharts.valueFormatter</c> for <c>window.myCharts.valueFormatter</c>.
+            </param>
+            <param name="Args">
+            Optional arguments. When any are passed, the referenced function is called as a factory with these arguments
+            (<c>fn(...args)</c>) and the function it returns is used in the options.
+            The arguments are serialized as JSON, so parameters such as a culture or a unit are passed as data instead of being concatenated into code.
+            </param>
+        </member>
+        <member name="M:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFuncReference.#ctor(System.String,System.Object[])">
+            <summary>
+            Represents a reference to a JavaScript function defined by the application (e.g. in its own static JS file),
+            to be passed to the ECharts options. Unlike <see cref="T:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFunc"/>, it does not require <c>'unsafe-eval'</c> in the Content Security Policy.
+            </summary>
+            <param name="Identifier">
+            The path of the function on <c>window</c>, e.g. <c>myCharts.valueFormatter</c> for <c>window.myCharts.valueFormatter</c>.
+            </param>
+            <param name="Args">
+            Optional arguments. When any are passed, the referenced function is called as a factory with these arguments
+            (<c>fn(...args)</c>) and the function it returns is used in the options.
+            The arguments are serialized as JSON, so parameters such as a culture or a unit are passed as data instead of being concatenated into code.
+            </param>
+        </member>
+        <member name="P:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFuncReference.Identifier">
+            <summary>
+            The path of the function on <c>window</c>, e.g. <c>myCharts.valueFormatter</c> for <c>window.myCharts.valueFormatter</c>.
+            </summary>
+        </member>
+        <member name="P:Havit.Blazor.Components.Web.ECharts.HxEChart.JSFuncReference.Args">
+            <summary>
+            Optional arguments. When any are passed, the referenced function is called as a factory with these arguments
+            (<c>fn(...args)</c>) and the function it returns is used in the options.
+            The arguments are serialized as JSON, so parameters such as a culture or a unit are passed as data instead of being concatenated into code.
+            </summary>
         </member>
         <member name="M:Havit.Blazor.Components.Web.ECharts.HxEChartsSetup.RenderEChartsJavaScriptReference">
             <summary>it

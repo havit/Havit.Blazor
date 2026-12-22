@@ -60,6 +60,33 @@
 	<DocHeading Title="Passing JS function" Id="passing-javascript-function" />
 	<p>Use <code>HxECharts.JSFunc</code> class to pass a raw JavaScript function as a parameter:</p>
 	<Demo Type="typeof(HxEChart_Demo_JSFunc)" />
+	<p>
+		The raw code is evaluated in the browser, so a chart with <code>HxEChart.JSFunc</code> requires <code>'unsafe-eval'</code>
+		in the <code>script-src</code> directive of the Content Security Policy (charts without it do not evaluate any code).
+	</p>
+
+	<DocHeading Title="Passing JS function under a strict Content Security Policy" Id="passing-javascript-function-csp" Level="3" />
+	<p>
+		To avoid <code>'unsafe-eval'</code>, define the function in your own static JS file (allowed by <code>script-src 'self'</code>)
+		and pass a reference to it with <code>HxEChart.JSFuncReference</code>. The identifier is a path on <code>window</code>.
+		When you pass arguments, the referenced function is called as a factory with them and the function it returns is used,
+		so parameters such as a culture or a unit are passed as data instead of being concatenated into code.
+	</p>
+	<CodeSnippet Language="js">@("""
+// wwwroot/js/charts.js
+window.myCharts = {
+	valueFormatter: (value) => value.toFixed(2),
+	createUnitFormatter: (unit, culture) => (value) => value.toLocaleString(culture) + ' ' + unit,
+};
+""")</CodeSnippet>
+	<CodeSnippet Language="csharp">@("""
+Tooltip = new
+{
+	ValueFormatter = new HxEChart.JSFuncReference("myCharts.valueFormatter"),
+	// or a factory called as myCharts.createUnitFormatter("kWh", "cs-CZ")
+	// ValueFormatter = new HxEChart.JSFuncReference("myCharts.createUnitFormatter", "kWh", "cs-CZ"),
+},
+""")</CodeSnippet>
 
 	<DocHeading Title="More samples" />
 	<p>
