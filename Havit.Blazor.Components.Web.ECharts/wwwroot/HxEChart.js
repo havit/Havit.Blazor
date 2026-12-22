@@ -6,7 +6,7 @@ export function setupChart(id, dotnetReference, options, autoResize, subscribeOn
 		return;
 	}
 
-	let optionsObject = eval('(' + options + ')');
+	const optionsObject = JSON.parse(options, reviveJSFunctions);
 
 	const element = document.getElementById(id);
 	if (!element) {
@@ -67,6 +67,32 @@ export function setupChart(id, dotnetReference, options, autoResize, subscribeOn
 	}
 
 	element.echart.setOption(optionsObject, { notMerge: true });
+}
+
+function reviveJSFunctions(key, value) {
+	// HxEChart.JSFunc and HxEChart.JSFuncReference are serialized as marker objects (the options stay valid JSON),
+	// so only charts using HxEChart.JSFunc evaluate code (and require 'unsafe-eval' in the Content Security Policy)
+	if ((value === null) || (typeof value !== 'object') || Array.isArray(value)) {
+		return value;
+	}
+	if (typeof value.$hxJSFunc === 'string') {
+		return eval('(' + value.$hxJSFunc + ')');
+	}
+	if (typeof value.$hxJSFuncRef === 'string') {
+		const fn = value.$hxJSFuncRef.split('.').reduce((target, name) => target?.[name], window);
+		if (typeof fn !== 'function') {
+			throw new Error(`HxEChart: '${value.$hxJSFuncRef}' passed to HxEChart.JSFuncReference is not a function on window.`);
+		}
+		if (Array.isArray(value.args)) {
+			const result = fn(...value.args);
+			if (typeof result !== 'function') {
+				throw new Error(`HxEChart: '${value.$hxJSFuncRef}' called with the arguments of HxEChart.JSFuncReference did not return a function.`);
+			}
+			return result;
+		}
+		return fn;
+	}
+	return value;
 }
 
 function handleUpdateAxisPointer(dotnetReference, chart, params) {

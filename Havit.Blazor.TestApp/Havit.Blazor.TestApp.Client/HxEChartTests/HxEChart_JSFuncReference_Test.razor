@@ -1,0 +1,29 @@
+﻿@page "/HxEChart_JSFuncReference"
+@using Havit.Blazor.Components.Web.ECharts
+@rendermode InteractiveAuto
+
+@* Used with ?csp (a strict Content Security Policy without 'unsafe-eval'), so there is no HxEChart.JSFunc here. *@
+<HxEChart ChartId="chart-no-function" Height="200px" Options="_noFunctionOptions" />
+<HxEChart ChartId="chart-jsfunc-reference" Height="200px" Options="_jsFuncReferenceOptions" />
+<HxEChart ChartId="chart-jsfunc-reference-factory" Height="200px" Options="_jsFuncReferenceFactoryOptions" />
+
+@code {
+	private readonly object _noFunctionOptions = CreateOptions(null);
+	private readonly object _jsFuncReferenceOptions = CreateOptions(new HxEChart.JSFuncReference("hxEChartTests.formatValue"));
+	private readonly object _jsFuncReferenceFactoryOptions = CreateOptions(new HxEChart.JSFuncReference("hxEChartTests.createFormatter", "value: ", 2));
+
+	private static object CreateOptions(object formatter) => new
+	{
+		XAxis = new { Type = "category", Data = new[] { "A", "B", "C" } },
+		YAxis = new { Type = "value" },
+		Series = new[]
+		{
+			new
+			{
+				Type = "bar",
+				Data = new[] { 1.5, 2.25, 3 },
+				Label = new { Show = true, Formatter = formatter },
+			}
+		}
+	};
+}
