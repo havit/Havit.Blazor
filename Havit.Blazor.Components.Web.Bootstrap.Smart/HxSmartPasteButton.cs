@@ -129,19 +129,28 @@ public class HxSmartPasteButton : SmartPasteButton
 					Icon = (IconBase)parameter.Value;
 					break;
 				case nameof(IconPlacement):
-					IconPlacement = (ButtonIconPlacement)parameter.Value;
+					IconPlacement = (ButtonIconPlacement?)parameter.Value;
 					break;
 				case nameof(Color):
-					Color = (ThemeColor)parameter.Value;
+					Color = (ThemeColor?)parameter.Value;
 					break;
 				case nameof(Size):
-					Size = (ButtonSize)parameter.Value;
+					Size = (ButtonSize?)parameter.Value;
 					break;
 				case nameof(Outline):
-					Outline = (bool)parameter.Value;
+					Outline = (bool?)parameter.Value;
+					break;
+				case nameof(CssClass):
+					CssClass = (string)parameter.Value;
+					break;
+				case nameof(IconCssClass):
+					IconCssClass = (string)parameter.Value;
+					break;
+				case nameof(Spinner):
+					Spinner = (bool?)parameter.Value;
 					break;
 				case nameof(AdditionalAttributes):
-					additionalAttributesParameter = (Dictionary<string, object>)parameter.Value;
+					additionalAttributesParameter = (IReadOnlyDictionary<string, object>)parameter.Value;
 					break;
 				default:
 					throw new InvalidOperationException($"[{GetType().Name}] Parameter {parameter.Name} not supported.");
@@ -175,23 +184,30 @@ public class HxSmartPasteButton : SmartPasteButton
 
 	private RenderFragment BuildChildContent(RenderFragment childContent) => (builder) =>
 	{
+		bool spinnerEnabled = Spinner ?? true;
+		// SmartComponents CSS hides smart-paste-icon-normal while the button is disabled (the spinner takes its place).
+		string iconCssClass = CssClassHelper.Combine(IconCssClassEffective, spinnerEnabled ? "smart-paste-icon-normal" : null);
+
 		if ((IconPlacementEffective == ButtonIconPlacement.Start)
-			&& ((IconEffective is not null) || (Spinner ?? true)))
+			&& ((IconEffective is not null) || spinnerEnabled))
 		{
 			if (IconEffective is not null)
 			{
 				builder.OpenComponent(0, typeof(HxIcon));
 				builder.AddAttribute(1, nameof(HxIcon.Icon), IconEffective);
-				builder.AddAttribute(2, nameof(HxIcon.CssClass), CssClassHelper.Combine(IconCssClassEffective, "smart-paste-icon-normal"));
+				builder.AddAttribute(2, nameof(HxIcon.CssClass), iconCssClass);
 				builder.CloseComponent();
 			}
 
-			builder.OpenElement(3, "span");
-			builder.AddAttribute(4, "class", "smart-paste-icon-running");
-			builder.OpenComponent(5, typeof(HxSpinner));
-			builder.AddAttribute(6, nameof(HxSpinner.Size), SpinnerSize.Small);
-			builder.CloseComponent();
-			builder.CloseElement();
+			if (spinnerEnabled)
+			{
+				builder.OpenElement(3, "span");
+				builder.AddAttribute(4, "class", "smart-paste-icon-running");
+				builder.OpenComponent(5, typeof(HxSpinner));
+				builder.AddAttribute(6, nameof(HxSpinner.Size), SpinnerSize.Small);
+				builder.CloseComponent();
+				builder.CloseElement();
+			}
 
 
 			if (!String.IsNullOrEmpty(Text) || (childContent != null))
@@ -213,7 +229,7 @@ public class HxSmartPasteButton : SmartPasteButton
 		}
 
 		if ((IconPlacementEffective == ButtonIconPlacement.End)
-			&& ((IconEffective is not null) || (Spinner ?? true)))
+			&& ((IconEffective is not null) || spinnerEnabled))
 		{
 			if (!String.IsNullOrEmpty(Text) || (childContent != null))
 			{
@@ -227,16 +243,19 @@ public class HxSmartPasteButton : SmartPasteButton
 			{
 				builder.OpenComponent(100, typeof(HxIcon));
 				builder.AddAttribute(101, nameof(HxIcon.Icon), IconEffective);
-				builder.AddAttribute(102, nameof(HxIcon.CssClass), CssClassHelper.Combine(IconCssClassEffective, "smart-paste-icon-normal"));
+				builder.AddAttribute(102, nameof(HxIcon.CssClass), iconCssClass);
 				builder.CloseComponent();
 			}
 
-			builder.OpenElement(103, "span");
-			builder.AddAttribute(104, "class", "smart-paste-icon-running");
-			builder.OpenComponent(105, typeof(HxSpinner));
-			builder.AddAttribute(106, nameof(HxSpinner.Size), SpinnerSize.Small);
-			builder.CloseComponent();
-			builder.CloseElement();
+			if (spinnerEnabled)
+			{
+				builder.OpenElement(103, "span");
+				builder.AddAttribute(104, "class", "smart-paste-icon-running");
+				builder.OpenComponent(105, typeof(HxSpinner));
+				builder.AddAttribute(106, nameof(HxSpinner.Size), SpinnerSize.Small);
+				builder.CloseComponent();
+				builder.CloseElement();
+			}
 		}
 	};
 
