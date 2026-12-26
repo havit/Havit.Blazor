@@ -200,4 +200,28 @@ public class HxMultiSelectTests : BunitTestBase
 		var checkbox = Assert.Single(checkboxes);
 		Assert.Contains("Banana", checkbox.ParentElement.TextContent);
 	}
+
+	[Fact]
+	public void HxMultiSelect_SelectedValues_WithoutTextSelector_DisplaysItemsUsingToString()
+	{
+		// Arrange
+		var items = new[] { 1, 2, 3 };
+		var selectedValues = new List<int> { 1, 3 };
+
+		RenderFragment componentRenderer = (RenderTreeBuilder builder) =>
+		{
+			builder.OpenComponent<HxMultiSelect<int, int>>(0);
+			builder.AddAttribute(1, "Data", (IEnumerable<int>)items);
+			builder.AddAttribute(2, "Value", selectedValues);
+			builder.AddAttribute(3, "ValueChanged", EventCallback.Factory.Create<List<int>>(this, v => { }));
+			builder.AddAttribute(4, "ValueExpression", (Expression<Func<List<int>>>)(() => selectedValues));
+			builder.CloseComponent();
+		};
+
+		// Act
+		var cut = Render(componentRenderer);
+
+		// Assert
+		Assert.Equal("1, 3", cut.Find("input[type='text']").GetAttribute("value"));
+	}
 }
