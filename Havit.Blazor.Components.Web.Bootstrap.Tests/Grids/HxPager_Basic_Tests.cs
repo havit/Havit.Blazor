@@ -86,6 +86,28 @@ public class HxPager_Basic_Tests : BunitTestBase
 	}
 
 	[Fact]
+	public async Task HxPager_ClickNextPages_OnePageRemaining_NavigatesToLastPage()
+	{
+		using (CultureInfoExt.EnterScope(CultureInfo.GetCultureInfo("en-US")))
+		{
+			// Arrange
+			int currentPageIndex = 0;
+			var cut = Render<HxPager>(parameters => parameters
+				.Add(p => p.TotalPages, 11)
+				.Add(p => p.NumericButtonsCount, 10)
+				.Add(p => p.CurrentPageIndex, currentPageIndex)
+				.Add(p => p.CurrentPageIndexChanged, (int newIndex) => currentPageIndex = newIndex));
+
+			// Act
+			var nextPages = cut.Find("button[aria-label='Next pages']");
+			await cut.InvokeAsync(() => nextPages.Click());
+
+			// Assert
+			Assert.Equal(10, currentPageIndex);
+		}
+	}
+
+	[Fact]
 	public void HxPager_Render_NumericButtons_HaveGoToPageLabels()
 	{
 		using (CultureInfoExt.EnterScope(CultureInfo.GetCultureInfo("en-US")))
